@@ -1,0 +1,107 @@
+{
+  "name": "agent-orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-First Multi-Agent Desktop Orchestrator",
+  "author": "Agent Orchestrator",
+  "main": "out/electron/electron/main.js",
+  "scripts": {
+    "dev:renderer": "vite",
+    "build:renderer": "vite build",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build": "npm run build:electron && npm run build:renderer",
+    "typecheck:electron": "tsc -p tsconfig.electron.json --noEmit",
+    "typecheck:renderer": "tsc -p tsconfig.renderer.json --noEmit",
+    "typecheck": "npm run typecheck:electron && npm run typecheck:renderer",
+    "rebuild:pty": "electron-rebuild -f -w node-pty",
+    "rebuild:native": "electron-rebuild -f -w node-pty,better-sqlite3",
+    "start": "npm run build:electron && electron .",
+    "dev": "concurrently -k \"npm:dev:renderer\" \"wait-on http://localhost:5173 && npm run build:electron && electron .\"",
+    "pack:win:dir": "npm run build && electron-builder --win dir --x64",
+    "pack:win": "npm run build && electron-builder --win nsis portable --x64"
+  },
+  "dependencies": {
+    "@langchain/langgraph": "^1.8.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "better-sqlite3": "^13.2.0",
+    "lucide-react": "^1.96.0",
+    "node-pty": "^1.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.8.3",
+    "vite": "^8.4.6",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "com.agentorchestrator.desktop",
+    "productName": "Agent Orchestrator",
+    "directories": {
+      "output": "release"
+    },
+    "asar": false,
+    "npmRebuild": false,
+    "files": [
+      "dist/**/*",
+      "out/electron/**/*",
+      "build/icon.ico",
+      "build/icon.png",
+      "package.json",
+      "!**/*.map",
+      "!node_modules/node-pty/prebuilds/darwin-*",
+      "!node_modules/node-pty/prebuilds/win32-arm64",
+      "!node_modules/node-pty/third_party/conpty/*/win10-arm64",
+      "!node_modules/better-sqlite3/prebuilds/darwin-*",
+      "!node_modules/better-sqlite3/prebuilds/linux*",
+      "!node_modules/better-sqlite3/prebuilds/win32-arm64.node"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Agent Orchestrator",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable-x64.${ext}"
+    }
+  }
+}

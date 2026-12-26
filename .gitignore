@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+release/
+.worktrees/
+.orchestrator/
+*.log
+.DS_Store
